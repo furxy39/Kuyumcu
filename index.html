@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Kuyumcu Fiyat Hesap</title>
+  <style>
+    body { font-family: Arial; max-width: 420px; margin: 40px auto; }
+    input, select, button { width: 100%; padding: 10px; margin: 8px 0; }
+    .box { padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Fiyat Hesap</h2>
+
+  <label>Ürün</label>
+  <select id="product">
+    <option value="kucuk_altin">Küçük Altın</option>
+    <option value="ceyrek">Çeyrek</option>
+    <option value="yarim">Yarım</option>
+  </select>
+
+  <label>Toptancı fiyatı (₺)</label>
+  <input id="wholesale" type="number" placeholder="Örn: 10250" />
+
+  <button onclick="calc()">Hesapla</button>
+
+  <div class="box">
+    <div>Bizim satış fiyatı:</div>
+    <h3 id="result">-</h3>
+    <small id="detail"></small>
+  </div>
+
+<script>
+  // Ürün kuralları (bunu sonra admin panelden DB’ye taşırsın)
+  const rules = {
+    kucuk_altin: { name: "Küçük Altın", multiplier: 1.00, delta: +45, roundTo: 5 },
+    ceyrek:      { name: "Çeyrek",      multiplier: 1.00, delta: -45, roundTo: 5 },
+    yarim:       { name: "Yarım",       multiplier: 1.02, delta:  0,  roundTo: 5 }
+  };
+
+  function roundToStep(value, step) {
+    if (!step || step <= 0) return value;
+    return Math.round(value / step) * step;
+  }
+
+  function fmtTRY(n) {
+    return n.toLocaleString("tr-TR", { style: "currency", currency: "TRY" });
+  }
+
+  function calc() {
+    const key = document.getElementById("product").value;
+    const w = Number(document.getElementById("wholesale").value);
+    if (!w || w <= 0) {
+      alert("Toptancı fiyatı gir.");
+      return;
+    }
+
+    const r = rules[key];
+    let price = w * r.multiplier + r.delta;
+    price = roundToStep(price, r.roundTo);
+
+    document.getElementById("result").textContent = fmtTRY(price);
+    document.getElementById("detail").textContent =
+      `${r.name}: (${w} * ${r.multiplier}) + (${r.delta}) → yuvarlama: ${r.roundTo}₺`;
+  }
+</script>
+</body>
+</html>
